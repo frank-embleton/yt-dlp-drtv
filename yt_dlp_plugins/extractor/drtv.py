@@ -1,5 +1,6 @@
 """DRTV on-demand extractor, adapted from yt-dlp and almx's device-login patch."""
 import json
+import os
 import subprocess
 import time
 import webbrowser
@@ -18,17 +19,19 @@ class DRTVLoginIE(DRTVIE, plugin_name='device-login'):
     _OIDC_BASE = 'https://login.dr.dk/oidc'
     _CLIENT_ID = '65c09e7c9e45093875c29879'
 
-    def _keychain(self, operation, data=None):
+    def _keyring(self, operation, data=None):
         if not self.cache.enabled:
             return {}
-        helper = Path(__file__).resolve().parents[2] / 'drtv-keychain'
+        root = Path(__file__).resolve().parents[2]
+        python = root / '.venv' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
         try:
             result = subprocess.run(
-                [str(helper), operation], input=json.dumps(data).encode() if data else b'',
+                [str(python), '-I', str(root / 'credentials.py'), operation],
+                input=json.dumps(data).encode() if data else b'',
                 capture_output=True, check=True)
             return json.loads(result.stdout or b'{}')
         except (OSError, ValueError, subprocess.CalledProcessError):
-            self.report_warning('Keychain unavailable; continuing without saved login')
+            self.report_warning('System keyring unavailable; continuing without saved login')
             return {}
 
     def _oidc_token(self, data, note):
@@ -72,7 +75,7 @@ class DRTVLoginIE(DRTVIE, plugin_name='device-login'):
         raise ExtractorError('The login code expired before it was approved', expected=True)
 
     def _real_initialize(self):
-        cached = self._keychain('read')
+        cached = self._keyring('read')
         if (parse_iso8601(cached.get('expires')) or 0) > time.time() + 300:
             self._TOKEN = cached['token']
             return
@@ -100,7 +103,7 @@ class DRTVLoginIE(DRTVIE, plugin_name='device-login'):
             }).encode()), (lambda _, v: v['TokenType'] == 'UserAccount' and v['Token'], any, {require('account token')}))
 
         self._TOKEN = account['Token']
-        self._keychain('save', {
+        self._keyring('save', {
             'token': self._TOKEN,
             'expires': account.get('Expires'),
             'refresh_token': oidc.get('refresh_token') or cached.get('refresh_token'),
