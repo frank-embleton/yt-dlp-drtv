@@ -8,14 +8,13 @@ This plugin lets you approve yt-dlp in your browser. It then asks DR for the str
 
 ## Install
 
-You need yt-dlp and Python 3.10 or newer with `venv` and `pip`. [FFmpeg](https://ffmpeg.org/) is recommended because DR can send video and audio separately.
+You need yt-dlp and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv handles Python and the plugin’s dependencies for you. [FFmpeg](https://ffmpeg.org/) is recommended because DR can send video and audio separately.
 
-[Download the ZIP](https://github.com/frank-embleton/yt-dlp-drtv/archive/refs/heads/main.zip), unzip it and open a terminal in the extracted folder. Run the command for your system:
+[Download the ZIP](https://github.com/frank-embleton/yt-dlp-drtv/archive/refs/heads/main.zip), unzip it and open a terminal in the extracted folder. On macOS, Windows or Linux, run:
 
-| System | Command |
-| --- | --- |
-| macOS or Linux | `python3 install.py` |
-| Windows | `py install.py` |
+```sh
+uv run install.py
+```
 
 The installer puts the plugin in yt-dlp’s user plugins folder and installs [keyring](https://pypi.org/project/keyring/) in a separate Python environment. It doesn’t modify yt-dlp or your system Python. To update, run the installer again from the latest download.
 
@@ -37,7 +36,7 @@ You sign in on DR’s website. The plugin never asks for your password. It saves
 
 - **No keyring available?** You can still approve each time. On Linux, make sure your desktop keyring is running and unlocked if you want to stay signed in.
 - **Skip saved login for one run:** add `--no-cache-dir` to your yt-dlp command.
-- **Forget the saved login:** run `python3 install.py --logout` (Windows: `py install.py --logout`). This won’t sign you out of your browser.
+- **Forget the saved login:** run `uv run install.py --logout`. This won’t sign you out of your browser.
 - **Uninstall:** forget the login first, then remove only the `yt-dlp-drtv` folder printed by the installer. To temporarily disable all plugins, use `--no-plugin-dirs`.
 
 ## Credits
